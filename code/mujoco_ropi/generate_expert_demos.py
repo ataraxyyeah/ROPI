@@ -28,7 +28,7 @@ def parse_args():
     parser.add_argument("--max-attempts", type=positive_int, default=100, help="Maximum evaluation episodes to try")
     parser.add_argument("--min-return", type=float, default=None, help="Optional minimum undiscounted episode return")
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--output", type=Path, help="Output pickle; defaults to data/mujoco_expert_trajectories/<env>/expert_demos.pkl")
+    parser.add_argument("--output", type=Path, help="Output pickle; defaults to data/mujoco_ropi/<env>/expert_demos.pkl")
     return parser.parse_args()
 
 
@@ -94,7 +94,7 @@ def main():
     finally:
         env.close()
     root = Path(__file__).resolve().parents[2]
-    output = args.output or root / "data" / "mujoco_expert_trajectories" / args.env / "expert_demos.pkl"
+    output = args.output or root / "data" / "mujoco_ropi" / args.env / "expert_demos.pkl"
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("wb") as stream:
         pickle.dump(demos, stream, protocol=pickle.HIGHEST_PROTOCOL)

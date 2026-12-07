@@ -28,7 +28,7 @@ from scipy.spatial.distance import cdist
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-ROPI_CYCLE_PRIOR_BRANCH = "ropi_cycle_prior"
+MUJOCO_ROPI_BRANCH = "mujoco_ropi"
 LOG_ENV = "mujoco"
 DEFAULT_MAX_ITER = 20000
 SHOW_LOGS = os.environ.get("ROPI_SHOW_LOGS", "").lower() in {"1", "true", "yes", "on"}
@@ -188,7 +188,7 @@ def _flat_array(value):
 class WallClockTimer:
     """Track wall-clock time spent inside environment reset/step calls."""
 
-    def __init__(self, output_dir, prefix="mujoco_ropi_cycle_prior_wall_clock"):
+    def __init__(self, output_dir, prefix="mujoco_ropi_wall_clock"):
         self.output_dir = os.path.abspath(output_dir)
         self.prefix = prefix
         self.start_time = time.perf_counter()
@@ -693,12 +693,12 @@ def compute_transport_reward(
     cost_mode="cosine",
 ):
     """Dispatch the kept MuJoCo reward branch to the ROPI implementation."""
-    if reward_branch != ROPI_CYCLE_PRIOR_BRANCH:
-        raise ValueError("Only ropi_cycle_prior is kept in ROPI.")
+    if reward_branch != MUJOCO_ROPI_BRANCH:
+        raise ValueError("Only mujoco_ropi is kept in ROPI.")
     if ropi_prior is None:
-        raise ValueError("ropi_cycle_prior requires a cycle prior matrix.")
+        raise ValueError("mujoco_ropi requires a cycle prior matrix.")
     if cycle_prior_period is None:
-        raise ValueError("ropi_cycle_prior requires cycle_prior_period.")
+        raise ValueError("mujoco_ropi requires cycle_prior_period.")
     return compute_ropi(
         traj1,
         traj2,
@@ -753,7 +753,7 @@ def evaluate_policy(
     j,
     lamda1,
     lamda2=.01,
-    reward_branch=ROPI_CYCLE_PRIOR_BRANCH,
+    reward_branch=MUJOCO_ROPI_BRANCH,
     eval_episodes=10,
     ot_cpu=True,
     use_time_index=False,
@@ -906,7 +906,7 @@ if __name__ == "__main__":
     parser.add_argument("--policy_noise", default=0.2, type=float)        # Noise added to target policy during critic update
     parser.add_argument("--noise_clip", default=0.5, type=float)        # Range to clip target policy noise
     parser.add_argument("--policy_freq", default=2, type=int)            # Frequency of delayed policy updates
-    parser.add_argument("--experts_path", default="../../data/mujoco_expert_trajectories/HalfCheetah-v2/expert_demos.pkl")
+    parser.add_argument("--experts_path", default="../../data/mujoco_ropi/HalfCheetah-v2/expert_demos.pkl")
     parser.add_argument("--actor_lr", default=1e-4, type=float)
     parser.add_argument("--critic_lr", default=1e-4, type=float)
     parser.add_argument("--lamda1", default=.01, type=float)
@@ -941,7 +941,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--timing_prefix",
-        default="mujoco_ropi_cycle_prior_wall_clock",
+        default="mujoco_ropi_wall_clock",
         help="Prefix for timing CSV files.",
     )
     parser.add_argument(
@@ -962,9 +962,9 @@ if __name__ == "__main__":
     parser.add_argument("--wandb_dir", default=os.environ.get("WANDB_DIR", "./wandb"))
     parser.add_argument(
         "--reward_branch",
-        choices=[ROPI_CYCLE_PRIOR_BRANCH],
-        default=ROPI_CYCLE_PRIOR_BRANCH,
-        help="Only ropi_cycle_prior is kept in ROPI.",
+        choices=[MUJOCO_ROPI_BRANCH],
+        default=MUJOCO_ROPI_BRANCH,
+        help="Only mujoco_ropi is kept in ROPI.",
     )
     parser.add_argument(
         "--ropi_sigma",
@@ -976,7 +976,7 @@ if __name__ == "__main__":
         "--cycle_prior_period",
         default=0,
         type=int,
-        help="For ropi_cycle_prior, expert cycle length in steps. If <= 0, estimate it from the first expert-state return.",
+        help="For mujoco_ropi, expert cycle length in steps. If <= 0, estimate it from the first expert-state return.",
     )
     parser.add_argument(
         "--cycle_prior_min_period",
@@ -1001,8 +1001,8 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
     timer = WallClockTimer(args.timing_dir, prefix=args.timing_prefix)
-    if args.reward_branch != ROPI_CYCLE_PRIOR_BRANCH:
-        raise ValueError("Only ropi_cycle_prior is kept in ROPI.")
+    if args.reward_branch != MUJOCO_ROPI_BRANCH:
+        raise ValueError("Only mujoco_ropi is kept in ROPI.")
     if args.ropi_sigma <= 0.:
         raise ValueError("--ropi_sigma must be positive.")
     if args.cycle_prior_min_period < 2:
@@ -1018,7 +1018,7 @@ if __name__ == "__main__":
 
     period_name = str(args.cycle_prior_period) if args.cycle_prior_period > 0 else "auto"
     file_name = (
-        "mujoco_ropi_cycle_prior_%s_demos%s_iter%s_lam%s_lam2%s_period%s_sigma%s_seed%s"
+        "mujoco_ropi_%s_demos%s_iter%s_lam%s_lam2%s_period%s_sigma%s_seed%s"
         % (
             args.env_name,
             str(args.n_demos),
@@ -1095,11 +1095,11 @@ if __name__ == "__main__":
 
     # Just for robotics environments
     env_max_episode_steps = env._max_episode_steps
-    ropi_cycle_prior_branch = True
+    mujoco_ropi_branch = True
     cycle_prior_period = None
     cycle_prior_metrics = {}
     cycle_prior_matrix = None
-    if ropi_cycle_prior_branch:
+    if mujoco_ropi_branch:
         # A provided period is used directly; otherwise estimate the dominant
         # cycle length from the first strong return to the expert initial state.
         if args.cycle_prior_period > 0:
@@ -1149,7 +1149,7 @@ if __name__ == "__main__":
     lamda1 = args.lamda1
     lamda2 = args.lamda2
     max_iter = args.max_iter
-    transport_reward_branch = ROPI_CYCLE_PRIOR_BRANCH
+    transport_reward_branch = MUJOCO_ROPI_BRANCH
     # Set seeds
     env.seed(args.seed)
     env.action_space.seed(args.seed)
@@ -1293,7 +1293,7 @@ if __name__ == "__main__":
             if total_timesteps != 0:
                 ropi_kl = float("nan")
                 ropi_i_t = float("nan")
-                if episode_reward_branch == ROPI_CYCLE_PRIOR_BRANCH:
+                if episode_reward_branch == MUJOCO_ROPI_BRANCH:
                     if episode_ropi_metrics is not None:
                         ropi_kl = episode_ropi_metrics["kl"]
                         ropi_i_t = episode_ropi_metrics["i_t"]
@@ -1322,7 +1322,7 @@ if __name__ == "__main__":
                     "rollout/episode_reward": episode_reward,
                     "rollout/episode_fake_reward": episode_fake_reward,
                     "rollout/episode_timesteps": episode_timesteps,
-                    "reward/branch_is_ropi_cycle_prior": int(episode_reward_branch == ROPI_CYCLE_PRIOR_BRANCH),
+                    "reward/branch_is_mujoco_ropi": int(episode_reward_branch == MUJOCO_ROPI_BRANCH),
                     "reward/cycle_prior_period": int(cycle_prior_period) if cycle_prior_period is not None else 0,
                     "train/replay_buffer_size": replay_buffer.size,
                     "time/episode": episode_num,
@@ -1344,7 +1344,7 @@ if __name__ == "__main__":
                 video_path = None
                 if args.save_video and args.save_video_every_eval > 0 and evaluation_count % args.save_video_every_eval == 0:
                     video_path = build_video_path(args.video_dir, file_name, evaluation_count, total_timesteps)
-                eval_reward_branch = ROPI_CYCLE_PRIOR_BRANCH
+                eval_reward_branch = MUJOCO_ROPI_BRANCH
                 if not first:
                     eval_result = evaluate_policy(
                         policy,
@@ -1416,7 +1416,7 @@ if __name__ == "__main__":
             else:
                 obs_normed = obs
 
-            episode_reward_branch = ROPI_CYCLE_PRIOR_BRANCH
+            episode_reward_branch = MUJOCO_ROPI_BRANCH
 
             cur_traj = []
 
@@ -1463,7 +1463,7 @@ if __name__ == "__main__":
                 else:
                     demo_trajs = demo_trajs.reshape((n_demos, env._max_episode_steps, 2*state_dim))
                 demo_traj = demo_trajs[0]
-                if ropi_cycle_prior_branch and cycle_prior_matrix is None:
+                if mujoco_ropi_branch and cycle_prior_matrix is None:
                     # The cycle prior is constructed after normalization so it
                     # has the exact horizon used by the transport reward.
                     cycle_prior_matrix = build_cycle_prior_matrix(
@@ -1628,7 +1628,7 @@ if __name__ == "__main__":
     video_path = None
     if args.save_video and args.save_video_every_eval > 0 and evaluation_count % args.save_video_every_eval == 0:
         video_path = build_video_path(args.video_dir, file_name, evaluation_count, total_timesteps)
-    final_reward_branch = ROPI_CYCLE_PRIOR_BRANCH
+    final_reward_branch = MUJOCO_ROPI_BRANCH
     final_demo_traj = demo_trajs[0] if expert_dataset is not None else None
     final_eval = evaluate_policy(
         policy,

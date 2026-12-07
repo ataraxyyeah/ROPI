@@ -35,7 +35,7 @@ export WANDB_MODE="${WANDB_MODE:-offline}"
 mkdir -p "${MPLCONFIGDIR}"
 
 cd "${SCRIPT_DIR}/IL"
-python train_ropi_metaworld.py \
+python train_metaworld_ropi.py \
   --suite metaworld \
   --task_name "${TASK_NAME}" \
   --obs_type "${OBS_TYPE}" \

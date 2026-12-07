@@ -9,4 +9,4 @@ export NUM_EVAL_EPISODES="${NUM_EVAL_EPISODES:-1}"
 export EVAL_EVERY_OUTER="${EVAL_EVERY_OUTER:-5}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec bash "${SCRIPT_DIR}/run_ropi_metaworld.sh" "${1:-plate-slide-v2}"
+exec bash "${SCRIPT_DIR}/run_metaworld_ropi.sh" "${1:-plate-slide-v2}"

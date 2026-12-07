@@ -3,20 +3,20 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_NAME="${1:-Hopper-v2}"
-EXPERTS_PATH="${ROOT_DIR}/data/mujoco_expert_trajectories/${ENV_NAME}/expert_demos.pkl"
+EXPERTS_PATH="${ROOT_DIR}/data/mujoco_ropi/${ENV_NAME}/expert_demos.pkl"
 
 if [ ! -f "${EXPERTS_PATH}" ]; then
   echo "ROPI | env: mujoco; stage: error; missing expert dataset: ${EXPERTS_PATH}" >&2
   exit 1
 fi
 
-cd "${ROOT_DIR}/code/MuJoCo_ropi_cycle_prior"
+cd "${ROOT_DIR}/code/mujoco_ropi"
 mkdir -p results trajs videos timing
 
 exec python main.py \
   --env_name "${ENV_NAME}" \
   --experts_path "${EXPERTS_PATH}" \
-  --reward_branch ropi_cycle_prior \
+  --reward_branch mujoco_ropi \
   --batch_size "${BATCH_SIZE:-512}" \
   --policy_noise "${POLICY_NOISE:-0.1}" \
   --seed "${SEED:-0}" \
