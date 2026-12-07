@@ -163,7 +163,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--log_every_outer", type=int, default=1)
     parser.add_argument("--save_snapshot_every_outer", type=int, default=25)
     parser.add_argument("--eval_every_outer", type=int, default=10)
-    parser.add_argument("--num_eval_episodes", type=int, default=5)
+    parser.add_argument("--num_eval_episodes", type=int, default=10)
     parser.add_argument("--save_eval_video", action="store_true", default=False)
     parser.add_argument("--no_save_eval_video", action="store_false", dest="save_eval_video")
     parser.add_argument("--eval_video_fps", type=int, default=20)
