@@ -13,7 +13,7 @@ ROPI constructs imitation rewards from observation-only expert demonstrations us
 | `scripts/` | Convenience launch scripts |
 | `requirements/` | Environment and dependency specifications |
 
-**Expert demonstrations are not included in this release.** The launch scripts require local demonstration files before training. Meta-World demonstrations can be generated with the included script; MuJoCo demonstrations must be supplied separately. No pretrained models or experiment results are included.
+**Expert demonstrations are not included in this release.** The launch scripts require local demonstration files before training. The repository includes generators for Meta-World and MuJoCo. The MuJoCo generator trains a PPO policy or loads an existing Stable-Baselines3 policy before collecting demonstrations. No pretrained models or experiment results are included.
 
 ## Requirements
 
@@ -74,7 +74,38 @@ python code/MetaWorld_ROPI/metaworld_generate_expert/generate_demo.py \
 
 The generator saves pixel and state observations, actions, rewards, and larger pixel observations. Scripted policies may fail on individual attempts; `--max_attempts` controls the number of attempts.
 
-For MuJoCo, provide a pickle containing trajectories of `[state, action, reward, next_state]` transitions at the path above. The loader also supports legacy `.npy` data when `--experts_path` is passed to `main.py` directly. The training objective uses expert observations; the stored trajectory format contains additional fields.
+**Meta-World compatibility:** the demonstration generator uses `argparse.BooleanOptionalAction`, which requires Python 3.9 or later, while the supplied Meta-World Conda configuration specifies Python 3.8. Resolve this mismatch and verify the dependencies before using the generator.
+
+### Generate MuJoCo demonstrations
+
+The MuJoCo generator requires a working Gym 0.21 / MuJoCo installation as described above. Install Stable-Baselines3 1.8.0 in the MuJoCo environment:
+
+```bash
+conda activate mujoco_ropi_cycle_prior
+pip install stable-baselines3==1.8.0
+```
+
+To train a PPO policy with the environment reward and collect one demonstration:
+
+```bash
+python code/MuJoCo_ropi_cycle_prior/generate_expert_demos.py \
+  --env Hopper-v2 --train-steps 1000000 \
+  --save-model models/hopper_ppo.zip --num-demos 1
+```
+
+The number of training steps is an example, not a guarantee of expert performance. Inspect the printed undiscounted returns and evaluate the policy against a suitable task-specific threshold. To require a minimum return, add `--min-return VALUE`. Train for longer or tune PPO if the policy does not reach the desired quality. These demonstrations are not necessarily the ones used in the paper.
+
+Alternatively, collect from a compatible existing Stable-Baselines3 model:
+
+```bash
+python code/MuJoCo_ropi_cycle_prior/generate_expert_demos.py \
+  --env Hopper-v2 --model models/hopper_ppo.zip --algorithm PPO \
+  --num-demos 1 --max-attempts 100
+```
+
+For an existing SAC or TD3 model, set `--algorithm SAC` or `--algorithm TD3`. The policy must match the environment's observation/action spaces and use raw observations: saved observation-normalization wrappers such as `VecNormalize` are not restored by this script. Model files must come from a trusted source. Gym `-v2` environments require the corresponding legacy MuJoCo setup. Use `--help` for all options.
+
+By default, the generator saves `data/mujoco_expert_trajectories/Hopper-v2/expert_demos.pkl`; change the environment or use `--output` to choose another path. An existing output file is overwritten. Each pickle contains a list of fixed-length NumPy object arrays with `[state, action, reward, next_state]` transitions, in the order expected by ROPI. By default, each trajectory has 1,000 steps; use `--horizon` for another common length. Episodes that terminate earlier or fail `--min-return` are rejected. If the requested number cannot be collected within `--max-attempts`, no dataset is written. The ROPI loader also supports legacy `.npy` data through `--experts_path`. Training uses expert observations; the stored trajectories contain additional fields.
 
 ## Training
 
