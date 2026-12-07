@@ -53,10 +53,10 @@ conda activate mujoco_ropi
 python code/mujoco_ropi/generate_expert_demos.py \
   --env Hopper-v2 --train-steps 1000000 \
   --save-model models/hopper_ppo.zip --num-demos 1
-LAMDA1=0.001 LAMDA2=0.001 bash scripts/run_mujoco_ropi.sh Hopper-v2
+bash scripts/run_mujoco_ropi.sh Hopper-v2
 ```
 
 Alternatively, use `--model models/hopper_ppo.zip --algorithm PPO` instead of `--train-steps` and `--save-model` to collect demonstrations from a compatible pretrained Stable-Baselines3 policy. Inspect the printed returns or set `--min-return`: training for 1 million steps does not guarantee expert performance. Demonstrations collected this way are not necessarily those used in the paper.
 
-The MuJoCo wrapper defaults to `LAMDA1=0.01` and `LAMDA2=0.01`; the command above sets both to the paper's reported MuJoCo value of `0.001`. Other settings and demonstration data also affect reproduction.
+The MuJoCo wrapper defaults to `LAMDA1=0.001` and `LAMDA2=0.001`. Other settings and demonstration data also affect reproduction.
 
