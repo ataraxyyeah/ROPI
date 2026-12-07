@@ -56,7 +56,6 @@ python code/mujoco_ropi/generate_expert_demos.py \
 bash scripts/run_mujoco_ropi.sh Hopper-v2
 ```
 
-Alternatively, use `--model models/hopper_ppo.zip --algorithm PPO` instead of `--train-steps` and `--save-model` to collect demonstrations from a compatible pretrained Stable-Baselines3 policy. Inspect the printed returns or set `--min-return`: training for 1 million steps does not guarantee expert performance. Demonstrations collected this way are not necessarily those used in the paper.
+Alternatively, use `--model models/hopper_ppo.zip --algorithm PPO` instead of `--train-steps` and `--save-model` to collect demonstrations from a compatible pretrained Stable-Baselines3 policy.
 
-The MuJoCo wrapper defaults to `LAMDA1=0.001` and `LAMDA2=0.001`. Other settings and demonstration data also affect reproduction.
 
