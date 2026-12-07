@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.env
+.venv/
+wandb/
+data/
+code/MetaWorld_ROPI/.mplconfig/
+code/MetaWorld_ROPI/exp_ropi/
+code/MuJoCo_ropi_cycle_prior/results/
+code/MuJoCo_ropi_cycle_prior/trajs/
+code/MuJoCo_ropi_cycle_prior/videos/
+code/MuJoCo_ropi_cycle_prior/timing/
