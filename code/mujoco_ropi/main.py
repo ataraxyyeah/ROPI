@@ -752,7 +752,7 @@ def evaluate_policy(
     filename,
     j,
     lamda1,
-    lamda2=.01,
+    lamda2=.001,
     reward_branch=MUJOCO_ROPI_BRANCH,
     eval_episodes=10,
     ot_cpu=True,
@@ -909,8 +909,8 @@ if __name__ == "__main__":
     parser.add_argument("--experts_path", default="../../data/mujoco_ropi/HalfCheetah-v2/expert_demos.pkl")
     parser.add_argument("--actor_lr", default=1e-4, type=float)
     parser.add_argument("--critic_lr", default=1e-4, type=float)
-    parser.add_argument("--lamda1", default=.01, type=float)
-    parser.add_argument("--lamda2", default=.01, type=float)
+    parser.add_argument("--lamda1", default=.001, type=float)
+    parser.add_argument("--lamda2", default=.001, type=float)
     parser.add_argument("--delta", default=0.1, type=float)
     parser.add_argument("--actor_clip", default=40., type=float)
     parser.add_argument("--critic_clip", default=100., type=float)
