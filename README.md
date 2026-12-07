@@ -1,9 +1,5 @@
 # ROPI: Soft Order-Preserving Imitation Learning from Observations
 
-**Chenyu Wang**, **Tingting Long**, **Sheng Yue**  
-School of Cyber Science and Technology, Sun Yat-sen University  
-AAAI 2027 · Chenyu Wang and Tingting Long contributed equally; Sheng Yue is the corresponding author.
-
 ---
 
 ## 📝 Abstract
@@ -80,4 +76,5 @@ If you find this work useful, please cite:
 ```
 
 Final bibliographic details can be updated when the proceedings are published.
+
 
