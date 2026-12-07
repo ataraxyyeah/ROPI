@@ -32,8 +32,8 @@ exec python main.py \
   --max_iter "${SINKHORN_MAX_ITER:-20000}" \
   --actor_clip "${ACTOR_CLIP:-0.0}" \
   --n_demos "${N_DEMOS:-1}" \
-  --lamda1 "${LAMDA1:-0.01}" \
-  --lamda2 "${LAMDA2:-0.01}" \
+  --lamda1 "${LAMDA1:-0.001}" \
+  --lamda2 "${LAMDA2:-0.001}" \
   --ropi_sigma "${ROPI_SIGMA:-1.0}" \
   --cycle_prior_period "${CYCLE_PRIOR_PERIOD:-0}" \
   --cycle_prior_min_period "${CYCLE_PRIOR_MIN_PERIOD:-20}" \
