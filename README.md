@@ -60,21 +60,3 @@ Alternatively, use `--model models/hopper_ppo.zip --algorithm PPO` instead of `-
 
 The MuJoCo wrapper defaults to `LAMDA1=0.01` and `LAMDA2=0.01`; the command above sets both to the paper's reported MuJoCo value of `0.001`. Other settings and demonstration data also affect reproduction.
 
----
-
-## 📖 Citation
-
-If you find this work useful, please cite:
-
-```bibtex
-@inproceedings{wang2027ropi,
-  title     = {Soft Order-Preserving Imitation Learning from Observations},
-  author    = {Wang, Chenyu and Long, Tingting and Yue, Sheng},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
-  year      = {2027}
-}
-```
-
-Final bibliographic details can be updated when the proceedings are published.
-
-
